@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Reporte de Ventas</h1>
+
+    <form method="get" style="margin-bottom: 16px;">
+        {{ form.as_p }}
+        <button type="submit" class="button">Filtrar</button>
+        <button type="submit" name="pdf" value="1" class="button">Descargar PDF</button>
+        <button type="submit" name="ver" value="1" class="button">Pagina Web</button>
+    </form>
+
+    <table class="admin-table" border="1" cellspacing="0" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID VENTA</th>
+                <th>FECHA</th>
+                <th>CLIENTE</th>
+                <th>TOTAL</th>
+                <th>PRODUCTOS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas %}
+                {% with det=venta.detalleventa_set.first %}
+                <tr>
+                    <td>{{ venta.idVenta }}</td>
+                    <td>{{ venta.fecha }}</td>
+                    <td>
+                        {% if det and det.idCliente %}
+                            {{ det.idCliente.nombre }} ({{ det.idCliente.email }})
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>${{ venta.total }}</td>
+                    <td>
+                        <ul>
+                        {% for d in venta.detalleventa_set.all %}
+                            <li>{{ d.nombreProducto }} × {{ d.cantidad }}</li>
+                        {% endfor %}
+                        </ul>
+                    </td>
+                </tr>
+                {% endwith %}
+            {% empty %}
+                <tr><td colspan="5">No hay ventas registradas</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
